@@ -10,7 +10,8 @@ def load_csv(filename):
         for row in csv_reader:
             if not row:
                 continue  
-            dataset.append(row)
+            # every column except the class is a number
+            dataset.append([float(x) for x in row[:-1]]+[row[-1]])
     return dataset
 def str_column_to_int(dataset,column):
     class_values=[row[column] for row in dataset]
@@ -39,7 +40,7 @@ def accuracy_metric(actual,predicted):
     for i in range(len(actual)):
         if actual[i]==predicted[i]:
             correct+=1 
-        return correct / float(len(actual))*100.0
+    return correct / float(len(actual))*100.0
 def evaluate_algorithm(dataset,algorithm,n_folds,*args):
     folds= cross_validation_split(dataset,n_folds)
     scores= list()
@@ -109,7 +110,7 @@ def entropy_split(groups,classes):
     return entropy 
 
 def get_split(dataset, n_features):
-    	class_values = list(set(row[-1] for row in dataset))
+	class_values = list(set(row[-1] for row in dataset))
 	b_index, b_value, b_score, b_groups = 999, 999, 999, None
 	features = list()
 	while len(features) < n_features:
@@ -192,7 +193,7 @@ def random_forest(train, test, max_depth, min_size, sample_size, n_trees, n_feat
 	trees = list()
 	for i in range(n_trees):
 		sample = subsample(train, sample_size)
-		tree =   (sample, max_depth, min_size, n_features)
+		tree = build_tree(sample, max_depth, min_size, n_features)
 		trees.append(tree)
 	predictions = [bagging_predict(trees, row) for row in test]
 	return(predictions)
